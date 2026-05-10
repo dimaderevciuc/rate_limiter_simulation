@@ -14,6 +14,7 @@ store_lock = threading.Lock()
 
 @app.get("/request")
 async def handle_request(request: Request):
+    # log the request
     client_id = request.headers.get("X-Client-ID", "unknown")
     print(f"Received request from {client_id}, size: {len(store[client_id])} in the last {WINDOW} seconds")
     now = time.time()

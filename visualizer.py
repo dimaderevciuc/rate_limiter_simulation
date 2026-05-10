@@ -7,9 +7,11 @@ lock = threading.Lock()
 
 result  = defaultdict(lambda: {"allowed": [], "rejected": []})
 
+# visualization of the results
 def start_visualization():
     fig, ax = plt.subplots()
 
+    # updating the plot every second
     def update(frame):
         ax.clear()
         with lock:

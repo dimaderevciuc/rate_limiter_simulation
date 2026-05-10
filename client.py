@@ -3,6 +3,7 @@ import threading
 import time
 from visualizer import result, lock
 
+# simulation of a client sending requests
 def run_client(client_id, interval):
     start_time = time.time()
 
@@ -13,7 +14,8 @@ def run_client(client_id, interval):
                 headers={"X-Client-ID": client_id}
             )
             timestamp = time.time() - start_time
-
+            
+            # safely update the result
             with lock:
                 if response.status_code == 200:
                     result[client_id]["allowed"].append(timestamp)
@@ -25,6 +27,7 @@ def run_client(client_id, interval):
 
         time.sleep(interval)
 
+# list of clients with request intervals
 clients = [
     ("client_1", 5.0),
     ("client_2", 5.0),
@@ -35,6 +38,7 @@ clients = [
     ("client_7", 0.5)
 ]
 
+# start of all clients
 def start_clients():
     threads = []
     for client_id, interval in clients:
