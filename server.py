@@ -29,6 +29,11 @@ async def handle_request(request: Request):
             store[client_id].append(now)
             return JSONResponse(content={"message": "Request accepted"}, status_code=200)
         else:
-            return JSONResponse(content={"message": "Rate limit exceeded"}, status_code=429)
-        
+            # retry window calculation
+            retry_after = int( store[client_id][0] + WINDOW - now)
+            return JSONResponse(
+                status_code=429,
+                headers ={"Retry-After": str(retry_after)},
+                content = {"status": "rejected", "client": client_id, "count": len(store[client_id])}
+            )        
     

@@ -6,6 +6,7 @@ from visualizer import result, lock
 # simulation of a client sending requests
 def run_client(client_id, interval):
     start_time = time.time()
+    retry_count = 0
 
     while True:
         try:
@@ -17,11 +18,23 @@ def run_client(client_id, interval):
             
             # safely update the result
             with lock:
+
+                 # backoff logic implementation
+                if retry_count >= 3:
+                    retry_after = int(response.headers.get("Retry-After", 5))
+                    print(f"Client {client_id} is backing off for {retry_after} seconds after {retry_count} retries")
+                    retry_count = 0
+
                 if response.status_code == 200:
                     result[client_id]["allowed"].append(timestamp)
                 else:
                     result[client_id]["rejected"].append(timestamp)
-        
+                    retry_count += 1
+
+            if retry_after > 0:
+                time.sleep(retry_after)
+                retry_after = 0
+                
         except Exception as e:
             print(f"Client {client_id} error: {e}")
 
